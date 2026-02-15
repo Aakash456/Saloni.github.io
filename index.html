@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>💖 For You</title>
+<style>
+:root{
+--bg1:#0f1021;
+--bg2:#2a0f2f;
+--card:#ffffff10;
+--text:#fff;
+--muted:#d7d7ffcc;
+--accent:#ff4d8d;
+--accent2:#ffd1dc;
+--shadow: 0 20px 60px #00000055;
+--radius: 18px;
+--font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:var(--font);
+color:var(--text);
+background: radial-gradient(1200px 800px at 20% 10%, #ff4d8d33, transparent 60%),
+radial-gradient(900px 700px at 90% 30%, #8a5cff33, transparent 60%),
+linear-gradient(135deg, var(--bg1), var(--bg2));
+overflow:hidden;
+}
+.wrap{
+width:min(980px, 92vw);
+display:grid;
+grid-template-columns: 1.2fr 0.8fr;
+gap:18px;
+z-index:2;
+}
+@media (max-width:900px){
+.wrap{grid-template-columns:1fr}
+}
+.card{
+background:var(--card);
+border:1px solid #ffffff14;
+box-shadow:var(--shadow);
+border-radius:var(--radius);
+padding:18px;
+backdrop-filter: blur(12px);
+}
+.hero{
+padding:22px;
+position:relative;
+overflow:hidden;
+}
+.badge{
+display:inline-flex;
+gap:8px;
+align-items:center;
+padding:8px 12px;
+border-radius:999px;
+border:1px solid #ffffff22;
+background:#ffffff10;
+color:var(--muted);
+font-size:13px;
+}
+h1{
+margin:14px 0 8px;
+font-size:clamp(28px, 3.6vw, 44px);
+line-height:1.05;
+letter-spacing:-0.02em;
+}
+.sub{
+margin:0 0 16px;
+color:var(--muted);
+font-size:15px;
+line-height:1.5;
+max-width:65ch;
+}
+.row{
+display:flex; gap:10px; flex-wrap:wrap;
+margin-top:12px;
+}
+button{
+appearance:none;
+border:0;
+border-radius:14px;
+padding:12px 14px;
+font-weight:700;
+cursor:pointer;
+color:#1b1020;
+background: linear-gradient(135deg, var(--accent2), var(--accent));
+box-shadow: 0 10px 24px #ff4d8d44;
+transition: transform .08s ease, filter .2s ease;
+}
+button:hover{filter:saturate(1.1)}
+button:active{transform:translateY(1px) scale(0.99)}
+.ghost{
+background:#ffffff12;
+color:var(--text);
+border:1px solid #ffffff22;
+box-shadow:none;
+font-weight:600;
+}
+.grid{
+display:grid;
+grid-template-columns: 1fr 1fr;
+gap:12px;
+}
+@media (max-width:600px){ .grid{grid-template-columns:1fr} }
+.mini h3{margin:0 0 6px; font-size:15px}
+.mini p{margin:0; color:var(--muted); font-size:14px; line-height:1.45}
+.pill{
+display:inline-flex; align-items:center; gap:8px;
+padding:10px 12px;
+border-radius:999px;
+border:1px dashed #ffffff2b;
+background:#ffffff10;
+color:var(--muted);
+font-size:13px;
+}
+.bigText{
+font-size:18px;
+line-height:1.55;
+margin:10px 0 0;
+color:#ffffffee;
+}
+.reasonBox{
+margin-top:10px;
+padding:14px;
+border-radius:16px;
+border:1px solid #ffffff1e;
+background: #00000018;
+min-height:74px;
+}
+.reason{
+font-size:16px;
+line-height:1.45;
+margin:0;
+}
+.hint{
+margin-top:8px;
+color:#ffffffaa;
+font-size:12.5px;
+}
+.footerNote{
+margin-top:10px;
+color:#ffffff9a;
+font-size:12.5px;
+}
+
+/* Floating hearts */
+.heart{
+position:absolute;
+left: var(--x);
+bottom:-60px;
+font-size: var(--s);
+opacity:.85;
+animation: floatUp var(--d) linear infinite;
+filter: drop-shadow(0 8px 12px #00000060);
+pointer-events:none;
+z-index:1;
+}
+@keyframes floatUp{
+0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0 }
+10%{opacity:.9}
+100%{ transform: translateY(-120vh) translateX(var(--drift)) rotate(18deg); opacity:0 }
+}
+
+/* Modal */
+.modal{
+position:fixed; inset:0;
+display:none;
+align-items:center; justify-content:center;
+padding:18px;
+background:#00000088;
+z-index:10;
+}
+.modal.open{display:flex}
+.modalCard{
+width:min(640px, 96vw);
+background: #121226;
+border:1px solid #ffffff18;
+border-radius:20px;
+box-shadow: var(--shadow);
+padding:18px;
+}
+.modalTop{
+display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.x{
+background:#ffffff12;
+border:1px solid #ffffff22;
+color:#fff;
+border-radius:12px;
+padding:10px 12px;
+font-weight:800;
+box-shadow:none;
+}
+.choices{
+margin-top:12px;
+display:grid;
+gap:10px;
+}
+.choice{
+padding:12px;
+border-radius:16px;
+border:1px solid #ffffff18;
+background:#ffffff0e;
+}
+.choice b{color:#fff}
+.choice small{display:block; color:var(--muted); margin-top:4px; line-height:1.35}
+.toast{
+position:fixed;
+left:50%;
+bottom:18px;
+transform:translateX(-50%);
+background:#121226;
+border:1px solid #ffffff20;
+color:#fff;
+padding:10px 12px;
+border-radius:999px;
+display:none;
+z-index:20;
+box-shadow: var(--shadow);
+font-size:13px;
+}
+.toast.show{display:block; animation: pop .2s ease}
+@keyframes pop{from{transform:translateX(-50%) scale(.96); opacity:.4} to{transform:translateX(-50%) scale(1); opacity:1}}
+a{color:var(--accent2)}
+</style>
+</head>
+
+<body>
+<!-- floating hearts layer -->
+<div id="hearts"></div>
+
+<main class="wrap">
+<section class="card hero">
+<span class="badge">💌 A tiny website, made with big love</span>
+
+<!-- EDIT ME -->
+<h1>Hi <span id="name">My Love</span> 💖</h1>
+<p class="sub">
+<!-- EDIT ME -->
+I made you this little corner of the internet because you make my world softer, brighter, and funnier.
+If you’re reading this, it worked — you’re officially being loved.
+</p>
+
+<div class="row">
+<button id="confettiBtn">Tap for magic ✨</button>
+<button class="ghost" id="openDate">Pick our date idea 🍓</button>
+<button class="ghost" id="secretBtn">Open secret message 🔒</button>
+</div>
+
+<div class="reasonBox" aria-live="polite">
+<p class="reason" id="reason">Press “Tap for magic ✨” (and smile please)</p>
+<div class="hint" id="hint"></div>
+</div>
+
+<p class="footerNote">
+<!-- EDIT ME -->
+P.S. You’re my favorite notification. — <span id="from">[Your Name]</span>
+</p>
+</section>
+
+<aside class="card">
+<div class="grid">
+<div class="card mini" style="padding:14px;">
+<h3>💘 Today’s vibe</h3>
+<p id="vibe"></p>
+</div>
+<div class="card mini" style="padding:14px;">
+<h3>🕒 Our timer</h3>
+<p class="pill">Together in my head: <span id="timer"></span></p>
+<p class="hint">It’s not science. It’s feelings.</p>
+</div>
+<div class="card mini" style="padding:14px;">
+<h3>🌷 Compliment of the moment</h3>
+<p id="compliment"></p>
+</div>
+<div class="card mini" style="padding:14px;">
+<h3>🎵 Tiny playlist button</h3>
+<p class="hint">Add a Spotify/YouTube link if you want.</p>
+<!-- EDIT ME: put your link -->
+<a href="#" id="musicLink" target="_blank" rel="noopener">Open our song</a>
+</div>
+</div>
+
+<div class="card" style="margin-top:12px; padding:14px;">
+<h3 style="margin:0 0 6px;">📸 Memory prompt</h3>
+<p class="hint" style="margin:0;">
+<!-- EDIT ME -->
+Text me a photo from: “the moment you felt the happiest with me” 💞
+</p>
+</div>
+</aside>
+</main>
+
+<!-- Date modal -->
+<div class="modal" id="modal">
+<div class="modalCard">
+<div class="modalTop">
+<div>
+<div class="badge">🍓 Pick one (or make me do all)</div>
+<h2 style="margin:10px 0 0;">Our cute date menu</h2>
+<p class="sub" style="margin:6px 0 0;">Tap an idea and it’ll “lock in” 😌</p>
+</div>
+<button class="x" id="closeModal">✕</button>
+</div>
+
+<div class="choices" id="choices"></div>
+<p class="hint" style="margin-top:12px;">If you picked something, I owe you that date. No take-backs.</p>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== EDIT ME (fast personalisation) =====
+const GF_NAME = "Saloni"; // <-- her name / nickname
+const YOUR_NAME = "Aakash"; // <-- your name
+const ANNIVERSARY_DATE = "not known"; // <-- any meaningful date (YYYY-MM-DD). Used for the silly timer.
+const OUR_SONG_LINK = ""; // <-- optional: spotify/youtube link
+
+// Your custom reasons (add 5-20; keep it personal)
+const REASONS = [
+"Your smile is my favorite place to live.",
+"You make ordinary days feel like a highlight reel.",
+"I love how you care — deeply, quietly, genuinely.",
+"Your laugh resets my whole mood instantly.",
+"You’re cute AND smart… unfair combo.",
+"I feel safe being fully myself with you.",
+"The way you look at life makes mine brighter.",
+"You’re my favorite human. Consistently."
+];
+
+const COMPLIMENTS = [
+"You look adorable. Yes, right now. Always.",
+"You’re the kind of pretty that makes time slow down.",
+"You’re warmth in a person.",
+"You have main-character energy (in the best way).",
+"You’re stunning — inside and out."
+];
+
+const DATE_IDEAS = [
+{ title: "Cozy movie + snacks night", note: "Blanket burrito mode. You pick the movie, I bring the snacks." },
+{ title: "Cafe hopping + long walk", note: "Two drinks, one hand, zero rush." },
+{ title: "Cook something together", note: "I’ll be your sous-chef and taste-tester." },
+{ title: "Mini photo date", note: "We take cute pics and pretend we’re in a rom-com." },
+{ title: "Ice cream + sunset", note: "Simple plan, elite vibes." }
+];
+
+// ===== Setup =====
+document.getElementById("name").textContent = GF_NAME;
+document.getElementById("from").textContent = YOUR_NAME;
+
+const musicLink = document.getElementById("musicLink");
+if (OUR_SONG_LINK && OUR_SONG_LINK.trim().length > 5) {
+musicLink.href = OUR_SONG_LINK.trim();
+musicLink.textContent = "Open our song 🎧";
+} else {
+musicLink.href = "https://www.youtube.com/results?search_query=love+song";
+musicLink.textContent = "Open a love song 🎧";
+}
+
+// Vibe line
+const vibeLines = [
+"Soft hearts, loud love.",
+"100% you, 200% me obsessed.",
+"Today: kisses and chaos (cute).",
+"If loving you is a bug, I refuse to fix it."
+];
+document.getElementById("vibe").textContent =
+vibeLines[Math.floor(Math.random() * vibeLines.length)];
+
+// Compliment
+document.getElementById("compliment").textContent =
+COMPLIMENTS[Math.floor(Math.random() * COMPLIMENTS.length)];
+
+// Silly timer since ANNIVERSARY_DATE
+const timerEl = document.getElementById("timer");
+function updateTimer(){
+const start = new Date(ANNIVERSARY_DATE + "T00:00:00");
+const now = new Date();
+let diff = Math.max(0, now - start);
+const days = Math.floor(diff / (1000*60*60*24));
+diff -= days * (1000*60*60*24);
+const hrs = Math.floor(diff / (1000*60*60));
+diff -= hrs * (1000*60*60);
+const mins = Math.floor(diff / (1000*60));
+timerEl.textContent = `${days} days ${hrs}h ${mins}m`;
+}
+updateTimer();
+setInterval(updateTimer, 30_000);
+
+// Floating hearts generator
+const hearts = document.getElementById("hearts");
+const heartChars = ["💗","💖","💘","💝","💞","💕","💓"];
+function spawnHeart(){
+const h = document.createElement("div");
+h.className = "heart";
+h.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+const x = Math.random()*100;
+const s = 18 + Math.random()*26; // font-size
+const d = 6 + Math.random()*8; // duration
+const drift = (Math.random()*120 - 60) + "px";
+h.style.setProperty("--x", x + "vw");
+h.style.setProperty("--s", s + "px");
+h.style.setProperty("--d", d + "s");
+h.style.setProperty("--drift", drift);
+hearts.appendChild(h);
+setTimeout(()=>h.remove(), d*1000);
+}
+setInterval(spawnHeart, 420);
+for(let i=0;i<10;i++) setTimeout(spawnHeart, i*150);
+
+// Reasons button (magic)
+const reasonEl = document.getElementById("reason");
+const hintEl = document.getElementById("hint");
+const confettiBtn = document.getElementById("confettiBtn");
+
+function showReason(){
+const r = REASONS[Math.floor(Math.random()*REASONS.length)];
+reasonEl.textContent = "💞 " + r;
+hintEl.textContent = "Tap again for another reason (I have infinite).";
+burstHearts();
+}
+
+confettiBtn.addEventListener("click", showReason);
+
+// Burst effect (simple)
+function burstHearts(){
+for(let i=0;i<18;i++){
+setTimeout(spawnHeart, i*40);
+}
+}
+
+// Date modal
+const modal = document.getElementById("modal");
+const openDate = document.getElementById("openDate");
+const closeModal = document.getElementById("closeModal");
+const choicesEl = document.getElementById("choices");
+const toast = document.getElementById("toast");
+
+function showToast(msg){
+toast.textContent = msg;
+toast.classList.add("show");
+setTimeout(()=>toast.classList.remove("show"), 2600);
+}
+
+DATE_IDEAS.forEach((d, idx)=>{
+const div = document.createElement("div");
+div.className = "choice";
+div.innerHTML = `<b>${d.title}</b><small>${d.note}</small>`;
+div.addEventListener("click", ()=>{
+modal.classList.remove("open");
+showToast(`✅ Date locked in: ${d.title}`);
+});
+choicesEl.appendChild(div);
+});
+
+openDate.addEventListener("click", ()=> modal.classList.add("open"));
+closeModal.addEventListener("click", ()=> modal.classList.remove("open"));
+modal.addEventListener("click", (e)=> { if(e.target === modal) modal.classList.remove("open"); });
+
+// Secret message
+const secretBtn = document.getElementById("secretBtn");
+secretBtn.addEventListener("click", ()=>{
+const msg =
+`🔒 Secret message unlocked:
+
+${GF_NAME}, I love you.
+
+Not in a big dramatic way (okay… also that),
+but in the daily way:
+the way I think of you randomly and smile,
+the way I want to tell you everything,
+the way I feel lucky that it’s you.
+
+Happy Valentine’s Day 💖
+
+— ${YOUR_NAME}`;
+navigator.clipboard?.writeText(msg).catch(()=>{});
+alert(msg);
+});
+
+// Autostart: show a reason after a moment
+setTimeout(showReason, 900);
+</script>
+</body>
+</html>
